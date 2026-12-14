@@ -14,6 +14,14 @@ An offline-capable vertical video editor with a Turkish interface. Reframe a cli
 4. Oynatırken ses düzeyini kontrol et. **Dengele** dinamik aralık sıkıştırması uygular. Gösterge anlık RMS ve tepe uyarısı verir. Kelime telaffuzunu ölçmez.
 5. **Videoyu dışa aktar** düğmesine bas, sekmeyi görünür tut ve klip bittiğinde **Videoyu kaydet** bağlantısına tıkla. Altyazıları ayrıca SRT olarak indirebilirsin.
 
+## 0.3.0
+
+[English editor](https://xpm911.github.io/Son-Saniye-Studio-Lite/?lang=en) · [Türkçe editör](https://xpm911.github.io/Son-Saniye-Studio-Lite/?lang=tr)
+
+Watch the 24-second Turkish demo with English captions. Choose **Edit sample clip** on the live site to try the editor with the demo. Select the spoken language independently of the interface. Open **Auto captions & silence removal**, choose Turkish or English and select **Transcribe**. Review the generated text before exporting. The demo uses synthetic narration and animated illustrations.
+
+Ana sayfada **Tanıtımı izle** ile örneği oynat. **Örnek klibi düzenle** ile kendi videonu seçmeden editörü dene. Konuşma dili arayüzden bağımsızdır. Tanıtımda yapay ses ve özgün animasyon kullanıldı.
+
 ## 0.2.0
 
 - Hikâye, Hızlı kesit ve Sinematik şablonlarından birini seç. Çıktılar filigransızdır.

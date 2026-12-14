@@ -2,47 +2,53 @@
 <html lang="tr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; media-src blob:; img-src blob: data:; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co">
-<title>Son Saniye Studio Lite</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; media-src 'self' blob:; img-src 'self' blob: data:; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co">
+<title>Son Saniye Studio Lite · Ücretsiz dikey video editörü</title>
+<meta name="description" content="Tarayıcıda Türkçe ve İngilizce altyazı oluştur, sessizlikleri atla, filigransız dikey video hazırla. Free video caption editor.">
+<meta property="og:title" content="Son Saniye Studio Lite · Free vertical video editor">
+<meta property="og:image" content="https://xpm911.github.io/Son-Saniye-Studio-Lite/cover.webp">
 <link rel="stylesheet" href="style.css">
-<header><strong><i>◷</i> Son Saniye <span>Studio Lite</span></strong><small>● &nbsp; Yerel çalışma</small></header>
+<header><strong><i aria-hidden="true">◷</i> Son Saniye <span>Studio Lite</span></strong>
+<nav><a href="https://github.com/xpm911/Son-Saniye-Studio-Lite" target="_blank" rel="noopener">GitHub ↗</a><button id="lang" lang="en">EN</button></nav></header>
 <main>
 <section class="viewer">
-<canvas width="720" height="1280" aria-label="Dikey video önizlemesi"></canvas>
-<video playsinline hidden></video>
-<div class="controls"><button id="play" disabled aria-label="Oynat veya duraklat">▶</button><input id="seek" type="range" min="0" max="1" step=".01" value="0" aria-label="Zaman" disabled><output id="clock">0:00</output></div>
+<div class="line bar"><b data-en="PREVIEW">ÖNİZLEME</b><span>9:16</span></div>
+<div id="screen">
+<canvas width="720" height="1280" aria-label="Dikey video önizlemesi" hidden></canvas>
+<video id="source" playsinline hidden></video>
+<video id="intro" preload="none" playsinline poster="cover.webp" src="intro.mp4"><track kind="captions" label="English" srclang="en" src="intro.en.vtt"><track kind="captions" label="Türkçe" srclang="tr" src="intro.tr.vtt"></video>
+<button id="watch"><i>▶</i><span data-en="Watch demo">Tanıtımı izle</span><small>0:24</small></button>
+</div>
+<div class="controls" hidden><button id="play" disabled aria-label="Oynat veya duraklat">▶</button><input id="seek" type="range" min="0" max="1" step=".01" value="0" aria-label="Zaman" disabled><output id="clock">00:00</output></div>
+<div class="line under"><button id="try" class="plain" data-en="Edit sample clip">Örnek klibi düzenle</button><button id="share" class="plain" data-en="Copy link ↗">Bağlantıyı kopyala ↗</button></div>
 </section>
 <section class="tools">
-<p class="eyebrow">DİKEY VİDEO &nbsp; / &nbsp; 9:16</p>
-<h1>Klibini hazırla.</h1>
-<p>Videon tarayıcıda işlenir. Dosyaların cihazında kalır.</p>
+<p class="eyebrow" data-en="●  ON-DEVICE EDITOR">●  CİHAZINDA ÇALIŞIR</p>
+<h1 data-en="Make every word count.">Klibine ses ver.</h1>
+<p data-en="Free captions and vertical video. No account or watermark.">Ücretsiz altyazı ve dikey video. Üyelik yok, filigran yok.</p>
 <fieldset id="settings">
-<label class="preset">Hazır şablon<select id="preset"><option value="">Kendin düzenle</option><option value="story">Hikâye · Kelime vurgusu</option><option value="fast">Hızlı kesit · Neon</option><option value="film">Sinematik · Sade</option></select></label>
-<label class="pick" for="file"><b>＋ &nbsp; Video seç</b><span id="filename">MP4 veya WebM</span><input type="file" accept="video/*" id="file"></label>
-<div class="row"><label>Kadraj<select id="fit"><option value="pad">Tümünü göster</option><option value="cover">Ortadan kırp</option></select></label>
-<label>Çözünürlük<select id="size"><option value="720">720 × 1280</option><option value="1080">1080 × 1920</option></select></label></div>
-<div class="row"><label>Altyazı stili<select id="theme"><option value="pop">Limon · Vurgulu</option><option value="neon">Neon · Tek kelime</option><option value="cinema">Sinema · Sade</option></select></label>
-<label>Ses filtresi<select id="filter"><option value="off">Orijinal</option><option value="speech">Konuşma · Uğultu azalt</option></select></label></div>
-<div class="line"><label for="copy">Türkçe altyazı</label><label class="plain">SRT aç<input type="file" id="sfile" accept=".srt,.txt"></label></div>
-<textarea id="copy" placeholder="Metni buraya yapıştır veya zamanlı bir SRT aç."></textarea>
-<div class="line"><small id="hint">Düz metin yaklaşık zamanlanır.</small><button id="save" class="plain" disabled>SRT indir ↓</button></div>
-<details><summary>Konuşmadan altyazı ve sessizlikler</summary>
-<p>En fazla 3 dakikalık klipler için. Türkçe dökümde ilk kullanımda jsDelivr ve Hugging Face üzerinden Whisper Tiny indirilir. Ses cihazda işlenir. Sonucu kontrol et.</p>
-<div class="row"><button type="button" id="asr" disabled>Türkçe döküm · Beta</button><button type="button" id="scan" disabled>Sessizlikleri bul</button></div>
-<label><input type="checkbox" id="trim" disabled> Sessizlikleri atla</label>
-<p id="cuts">0,7 saniyeden uzun sessiz aralıkları bulur. Önce dinle.</p>
+<label class="pick" for="file"><b data-en="＋ Choose video">＋ Video seç</b><span id="filename" data-en="MP4 or WebM">MP4 veya WebM</span><input type="file" accept="video/*" id="file"></label>
+<div class="row"><label><span data-en="Preset">Şablon</span><select id="preset"><option value="" data-en="Custom">Kendin düzenle</option><option value="story" data-en="Story">Hikâye</option><option value="fast" data-en="Quick cut">Hızlı kesit</option><option value="film" data-en="Cinema">Sinematik</option></select></label>
+<label><span data-en="Resolution">Çözünürlük</span><select id="size"><option value="720">720 × 1280</option><option value="1080">1080 × 1920</option></select></label></div>
+<div class="row"><label><span data-en="Framing">Kadraj</span><select id="fit"><option value="pad" data-en="Fit with blur">Tümünü göster</option><option value="cover" data-en="Center crop">Ortadan kırp</option></select></label>
+<label><span data-en="Caption style">Altyazı stili</span><select id="theme"><option value="pop" data-en="Lime highlight">Limon · Vurgulu</option><option value="neon" data-en="Neon word">Neon · Tek kelime</option><option value="cinema" data-en="Cinema">Sinema · Sade</option></select></label></div>
+<div class="line"><label for="copy" data-en="Captions">Altyazı</label><label class="plain"><span data-en="Import SRT">SRT aç</span><input type="file" id="sfile" accept=".srt,.txt"></label></div>
+<textarea id="copy" placeholder="Metin yapıştır veya aşağıdan otomatik altyazı oluştur."></textarea>
+<div class="line"><small id="hint" data-en="Plain text uses estimated timing.">Düz metin yaklaşık zamanlanır.</small><button id="save" class="plain" disabled data-en="Save SRT ↓">SRT indir ↓</button></div>
+<details><summary data-en="Auto captions & silence removal">Otomatik altyazı ve sessizlikler</summary>
+<p data-en="Up to 3 min and 250 MB. Transcription downloads Whisper Tiny via jsDelivr and Hugging Face on first use. Audio stays on this device. Check the transcript.">En fazla 3 dakika ve 250 MB. İlk dökümde jsDelivr ve Hugging Face üzerinden Whisper Tiny indirilir. Ses cihazında kalır. Dökümü kontrol et.</p>
+<div class="row"><label><span data-en="Spoken language">Konuşma dili</span><select id="speechLang"><option value="turkish">Türkçe</option><option value="english">English</option></select></label><button type="button" id="asr" disabled data-en="Transcribe · Beta">Döküm oluştur · Beta</button></div>
+<div class="row"><button type="button" id="scan" disabled data-en="Detect silence">Sessizlikleri bul</button><label><input type="checkbox" id="trim" disabled><span data-en="Skip silence">Sessizlikleri atla</span></label></div>
+<p id="cuts" data-en="Detects pauses over 0.7 seconds. Preview first.">0,7 saniyeden uzun sessiz aralıkları bulur. Önce dinle.</p>
 <output id="analysis" role="status"></output></details>
-<div class="line"><label for="gain">Ses düzeyi</label><output id="level">0 dB</output></div>
-<input type="range" id="gain" min="-12" max="12" value="0">
-<div class="line"><small id="meter">Ses ölçümü oynatınca başlar.</small><label><input id="comp" type="checkbox" checked> Dengele</label></div>
+<div class="row"><label><span data-en="Audio filter">Ses filtresi</span><select id="filter"><option value="off" data-en="Original">Orijinal</option><option value="speech" data-en="Speech · Reduce hum">Konuşma · Uğultu azalt</option></select></label>
+<label><span data-en="Volume">Ses düzeyi</span> <output id="level">0 dB</output><input type="range" id="gain" min="-12" max="12" value="0"></label></div>
+<div class="line"><small id="meter" data-en="Play to see audio levels.">Ses ölçümü oynatınca başlar.</small><label><input id="comp" type="checkbox" checked><span data-en="Balance">Dengele</span></label></div>
 </fieldset>
-<button id="render" disabled>Videoyu dışa aktar ↓</button>
-<button id="cancel" hidden>İptal et</button>
-<p role="status" id="status">Önce bir video seç. Dışa aktarım gerçek zamanlıdır.</p>
-<a id="download" hidden>Videoyu kaydet ↓</a>
-</section>
-</main>
-<footer>SON SANİYE &nbsp; / &nbsp; LITE 0.2.0 &nbsp; · &nbsp; MIT &nbsp; · &nbsp; <a href="https://github.com/xpm911/Son-Saniye-Studio-Lite/issues" target="_blank" rel="noopener">Geri bildirim</a></footer>
-<script src="core.js"></script>
-<script src="app.js"></script>
-</html>
+<button id="render" disabled data-en="Export video ↓">Videoyu dışa aktar ↓</button>
+<button id="cancel" hidden data-en="Cancel">İptal et</button>
+<p role="status" id="status" data-en="Choose a video. Export runs in real time.">Önce bir video seç. Dışa aktarım gerçek zamanlıdır.</p>
+<a id="download" hidden data-en="Save video ↓">Videoyu kaydet ↓</a>
+</section></main>
+<footer>SON SANİYE &nbsp; / &nbsp; LITE 0.3.0 &nbsp; · &nbsp; MIT <a href="https://github.com/xpm911/Son-Saniye-Studio-Lite/issues" target="_blank" rel="noopener" data-en="Feedback ↗">Geri bildirim ↗</a></footer>
+<script src="core.js"></script><script src="app.js"></script></html>

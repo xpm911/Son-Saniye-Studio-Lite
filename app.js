@@ -1,7 +1,9 @@
 'use strict';
+let en=new URLSearchParams(location.search).get('lang')==='en';
+const T=(tr,english)=>en?english:tr;
 const $=id=>document.getElementById(id);
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
-const video=document.querySelector('video'), statusText=$('status');
+const video=$('source'), statusText=$('status');
 let ready=false, cues=[], valid=true, rec=null, cancel=false, stream;
 let cuts=[], highpass, lowpass, skipping=false, transcriber;
 let audio, analyser, source, gain, compressor, destination, samples, lastPeak=0;
@@ -9,6 +11,8 @@ const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/mp
 const mime=window.MediaRecorder && types.find(t=>MediaRecorder.isTypeSupported(t));
 function message(text){statusText.textContent=text}
 function locked(busy){
+  $('try').disabled=busy;
+  $('lang').disabled=busy;
   $('settings').disabled=$('play').disabled=$('seek').disabled=busy||!ready;
   $('settings').disabled=busy;
   $('cancel').hidden=!busy;
@@ -24,9 +28,9 @@ function captions(){
   valid=true;cues=[];
   if(ready)try{
     cues=Lite.parse($('copy').value,video.duration);
-    $('hint').textContent=$('copy').value.includes('-->')?cues.length+' zamanlı altyazı':cues.length+' bölüm · Yaklaşık zamanlama';
-    message(mime?'Çıktı · '+mime.split(/[;/]/)[1].toUpperCase()+' · İşlem sırasında sekmeyi açık tut.':'Bu tarayıcıda kayıt desteklenmiyor.');
-  }catch(e){valid=false;message(e.message);$('hint').textContent='Zamanlama hatası'}
+    $('hint').textContent=$('copy').value.includes('-->')?cues.length+T(' zamanlı altyazı',' timed cues'):cues.length+T(' bölüm · Yaklaşık zamanlama',' cues · estimated timing');
+    message(mime?T('Çıktı · ','Output · ')+mime.split(/[;/]/)[1].toUpperCase()+T(' · İşlem sırasında sekmeyi açık tut.',' · Keep this tab visible.'):T('Bu tarayıcıda kayıt desteklenmiyor.','Recording is unsupported in this browser.'));
+  }catch(e){valid=false;message(Lite.errorText(e.message,en));$('hint').textContent=T('Zamanlama hatası','Timing error')}
   locked(false);draw();
 }
 function draw(){
@@ -41,7 +45,7 @@ function draw(){
       ctx.fillStyle=j<13?'#d3ff67':'#897fa7';ctx.fillRect(-2,-w*.33,4,j%5?16:36);ctx.rotate(Math.PI/30);
     }
     ctx.fillStyle='#fff';ctx.font='bold '+w*.15+'px system-ui';ctx.fillText('9:16',0,0);ctx.restore();
-    ctx.fillStyle='#dfd9f6';ctx.font='500 '+w*.04+'px system-ui';ctx.fillText('VİDEO ÖNİZLEMESİ',w/2,h*.72);return;
+    ctx.fillStyle='#dfd9f6';ctx.font='500 '+w*.04+'px system-ui';ctx.fillText(T('VİDEO ÖNİZLEMESİ','VIDEO PREVIEW'),w/2,h*.72);return;
   }
   const rect=Lite.rect(video.videoWidth,video.videoHeight,w,h,$('fit').value==='cover');
   if($('fit').value==='pad'){
@@ -54,7 +58,7 @@ function draw(){
     const theme=$('theme').value;
     const active=Lite.wordIndex(cue,t);
     if(theme==='neon'){
-      const word=cue.text.split(/\s+/)[active].toLocaleUpperCase('tr-TR');
+      const word=cue.text.split(/\s+/)[active].toLocaleUpperCase($('speechLang').value==='english'?'en':'tr-TR');
       ctx.save();ctx.font='900 '+Math.round(w*.093)+'px system-ui';
       ctx.fillStyle='#83fff1';ctx.strokeStyle='#101019';ctx.lineWidth=w*.015;
       ctx.strokeText(word,w/2,h*.73,w*.84);ctx.fillText(word,w/2,h*.73,w*.84);ctx.restore();
@@ -129,14 +133,15 @@ function tick(){
     analyser.getFloatTimeDomainData(samples);
     const {db,peak}=Lite.meter(samples);
     if(peak>=.99)lastPeak=performance.now()+650;
-    $('meter').textContent=lastPeak>performance.now()?'Tepe yüksek · Sesi azalt':db<-65?'Sessiz':Math.round(db)+' dBFS · '+(db<-32?'Düşük':'RMS');
+    $('meter').textContent=lastPeak>performance.now()?T('Tepe yüksek · Sesi azalt','Peak high · Lower volume'):db<-65?T('Sessiz','Silent'):Math.round(db)+' dBFS · '+(db<-32?T('Düşük','Low'):'RMS');
   }
   if(!video.paused)requestAnimationFrame(tick);
 }
 $('file').onchange=()=>{
   const file=$('file').files[0];if(!file)return;
+  $('intro').pause();$('intro').hidden=$('watch').hidden=true;canvas.hidden=false;document.querySelector('.controls').hidden=false;
   cuts=[];skipping=false;probing=false;$('trim').disabled=true;$('trim').checked=false;
-  $('analysis').textContent='';$('cuts').textContent='0,7 saniyeden uzun aralıklar · Önce dinle.';
+  $('analysis').textContent='';$('cuts').textContent=T('0,7 saniyeden uzun aralıklar · Önce dinle.','Pauses over 0.7 seconds · Preview first.');
   $('asr').disabled=$('scan').disabled=true;
   video.pause();ready=false;clearLink();locked(false);
   if(video.src)URL.revokeObjectURL(video.src);
@@ -147,20 +152,20 @@ video.onloadeddata=()=>{
   probing=!Number.isFinite(video.duration);
   if(probing){video.currentTime=1e7;return}
   ready=video.duration>0;
-  if(ready)captions();else message('Video süresi okunamadı.')};
+  if(ready)captions();else message(T('Video süresi okunamadı.','Could not read duration.'))};
 video.ondurationchange=()=>{
   if(Number.isFinite(video.duration)&&video.duration>0){
     $('seek').max=video.duration;
     if(probing){probing=false;video.currentTime=0;ready=true;captions()}
   }
 };
-video.onerror=()=>{ready=false;locked(false);message('Bu video açılamadı. Başka bir MP4 veya WebM dene.')};
+video.onerror=()=>{ready=false;locked(false);message(T('Bu video açılamadı. Başka bir MP4 veya WebM dene.','Cannot open this clip. Try a different MP4 or WebM.'))};
 video.addEventListener('loadeddata',enableAnalysis);
 video.addEventListener('durationchange',enableAnalysis);
 function enableAnalysis(){
   const disabled=!ready||video.duration>180;
   $('scan').disabled=disabled;$('asr').disabled=disabled||!window.isSecureContext;
-  if(video.duration>180&&isFinite(video.duration))$('analysis').textContent='Analiz için en fazla 3 dakika.';
+  if(video.duration>180&&isFinite(video.duration))$('analysis').textContent=T('Analiz için en fazla 3 dakika.','Analysis limit is 3 minutes.');
 }
 video.onseeked=draw;video.onplay=()=>{$('play').textContent='Ⅱ';tick()};
 video.onpause=()=>{$('play').textContent='▶'};
@@ -174,7 +179,7 @@ $('copy').oninput=captions;
 $('sfile').onchange=async()=>{const file=$('sfile').files[0];if(file){$('copy').value=await file.text();captions()}};
 $('save').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Lite.srt($('trim').checked?Lite.retime(cues,cuts):cues)],{type:'text/plain;charset=utf-8'}));
-  a.download='altyazi.tr.srt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000);
+  a.download=$('speechLang').value==='english'?'captions.en.srt':'altyazi.tr.srt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000);
 };
 function finish(){
   video.pause();
@@ -188,7 +193,7 @@ $('render').onclick=async()=>{
   try{
     await sound();
     if(video.currentTime!==0)await new Promise(resolve=>{video.addEventListener('seeked',resolve,{once:true});video.currentTime=0});
-    if(cancel)throw Error('İptal edildi.');
+    if(cancel)throw Error(T('İptal edildi.','Cancelled.'));
     draw();
     stream=canvas.captureStream(30);stream.addTrack(destination.stream.getAudioTracks()[0].clone());
     rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:canvas.width===720?4500000:8500000});
@@ -200,24 +205,24 @@ $('render').onclick=async()=>{
       if(!cancel&&data.length){
         const link=$('download');
         link.href=URL.createObjectURL(new Blob(data,{type:mime}));link.download='son-saniye.'+mime.split(/[;/]/)[1];
-        link.hidden=false;message('Hazır. Aşağıdan kaydet.');
-      }else message('Kayıt durdu. Sekmeyi görünür tutarak tekrar deneyebilirsin.');
+        link.hidden=false;message(T('Hazır. Aşağıdan kaydet.','Ready. Save below.'));
+      }else message(T('Kayıt durdu. Sekmeyi görünür tutarak tekrar deneyebilirsin.','Recording stopped. Keep this tab visible and try again.'));
       rec=null;locked(false);
     };
-    rec.start(1000);message('Kaydediliyor · Sekmeyi değiştirme.');await video.play();
+    rec.start(1000);message(T('Kaydediliyor · Sekmeyi değiştirme.','Recording · Keep this tab visible.'));await video.play();
   }catch(e){
     cancel=true;finish();stream?.getTracks().forEach(t=>t.stop());locked(false);message(e.message);
   }
 };
 async function analyze(speech){
   if(!ready||video.duration>180||rec)return;
-  if(speech&&$('copy').value.trim()&&!confirm('Mevcut altyazı başarılı dökümden sonra değiştirilsin mi?'))return;
+  if(speech&&$('copy').value.trim()&&!confirm(T('Mevcut altyazı başarılı dökümden sonra değiştirilsin mi?','Replace current captions after successful transcription?')))return;
   video.pause();locked(true);$('cancel').hidden=true;
   const note=t=>$('analysis').textContent=t;
   try{
-    note('Ses okunuyor…');
+    note(T('Ses okunuyor…','Reading audio…'));
     const file=$('file').files[0];
-    if(file.size>250*1024*1024)throw Error('Analiz için 250 MB altında bir klip seç.');
+    if(file.size>250*1024*1024)throw Error(T('Analiz için 250 MB altında bir klip seç.','Choose a clip under 250 MB for analysis.'));
     const offline=new OfflineAudioContext(1,1,16000);
     const buffer=await offline.decodeAudioData(await file.arrayBuffer());
     const pcm=new Float32Array(buffer.length);
@@ -227,31 +232,32 @@ async function analyze(speech){
     }
     if(!speech){
       cuts=Lite.silences(pcm,16000);$('trim').checked=false;$('trim').disabled=!cuts.length;
-      $('cuts').textContent=cuts.length+' aralık · '+cuts.reduce((s,[a,b])=>s+b-a,0).toFixed(1)+' sn kısalır';
-      note(cuts.length?'Atlamak için kutuyu işaretle.':'Kesilecek aralık bulunamadı.');return;
+      $('cuts').textContent=cuts.length+T(' aralık · ',' pauses · ')+cuts.reduce((s,[a,b])=>s+b-a,0).toFixed(1)+T(' sn kısalır',' s shorter');
+      note(cuts.length?T('Atlamak için kutuyu işaretle.','Check the box to skip pauses.'):T('Kesilecek aralık bulunamadı.','No long pauses found.'));return;
     }
+    if(Lite.meter(pcm).peak<.001)throw Error(T('Klip sessiz.','Silent clip.'));
     if(!transcriber){
-      note('Whisper Tiny indiriliyor…');
+      note(T('Whisper Tiny indiriliyor…','Downloading Whisper Tiny…'));
       const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js');
       env.allowLocalModels=false;
       env.backends.onnx.wasm.numThreads=1;
       transcriber=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{dtype:'q8',device:'wasm'});
     }
-    note('Türkçe konuşma cihazda çözümleniyor…');
-    const result=await transcriber(pcm,{language:'turkish',task:'transcribe',return_timestamps:true,chunk_length_s:30,stride_length_s:5});
+    note(T('Konuşma cihazda çözümleniyor…','Transcribing on this device…'));
+    const result=await transcriber(pcm,{language:$('speechLang').value,task:'transcribe',return_timestamps:true,chunk_length_s:30,stride_length_s:5});
     const list=[];let prev=0;
     for(const chunk of result.chunks||[]){
       const start=Math.max(prev,chunk.timestamp[0]??prev);
       const end=Math.min(video.duration,chunk.timestamp[1]??video.duration);
-      const spoken=Lite.speechOnly(chunk.text);
+      const spoken=Lite.speechOnly(chunk.text).normalize('NFC').replace(/\s+([.,!?])/gu,'$1');
       if(end-start<.05||!spoken)continue;
       for(const c of Lite.parse(spoken,end-start))list.push({...c,start:c.start+start,end:c.end+start});
       prev=end;
     }
-    if(!list.length)throw Error('Konuşma bulunamadı.');
-    $('copy').value=Lite.srt(list);captions();note('Döküm hazır. Sözcükleri kontrol et.');
+    if(!list.length)throw Error(T('Konuşma bulunamadı.','No speech found.'));
+    $('copy').value=Lite.srt(list);captions();note(T('Döküm hazır. Sözcükleri kontrol et.','Transcript ready. Review the words.'));
   }catch(e){
-    note(e.name==='EncodingError'?'Ses çözülemedi. Sesli bir MP4 dene.':('Analiz tamamlanamadı. '+e.message));
+    note(e.name==='EncodingError'?T('Ses çözülemedi. Sesli bir MP4 dene.','Cannot decode audio. Try an MP4 with sound.'):(T('Analiz tamamlanamadı. ','Analysis failed. ')+e.message));
   }finally{locked(false)}
 }
 $('scan').onclick=()=>analyze(false);
@@ -264,3 +270,61 @@ $('preset').onchange=()=>{
   route();draw();
 };
 draw();
+const intro=$('intro');
+function tracks(){
+  for(const track of intro.textTracks)track.mode=en&&track.language==='en'?'showing':'disabled';
+}
+function language(){
+  document.documentElement.lang=T('tr','en');
+  document.title='Son Saniye Studio Lite · '+T('Ücretsiz dikey video editörü','Free vertical video editor');
+  $('lang').textContent=T('EN','TR');$('lang').lang=T('en','tr');
+  $('lang').title=T('English','Türkçe');
+  for(const el of document.querySelectorAll('[data-en]')){
+    if(!el.dataset.tr)el.dataset.tr=el.textContent;
+    if(el.id==='filename'&&$('file').files.length)continue;
+    if(el.id==='cuts'&&cuts.length)continue;
+    el.textContent=T(el.dataset.tr,el.dataset.en);
+  }
+  $('copy').placeholder=T('Metin yapıştır veya aşağıdan otomatik altyazı oluştur.','Paste text or generate captions below.');
+  $('play').ariaLabel=T('Oynat veya duraklat','Play or pause');$('seek').ariaLabel=T('Zaman','Time');
+  canvas.ariaLabel=T('Dikey video önizlemesi','Vertical video preview');
+  if(!ready)$('speechLang').value=T('turkish','english');
+  $('analysis').textContent='';
+  if(cuts.length)$('cuts').textContent=cuts.length+T(' aralık · ',' pauses · ')+cuts.reduce((s,[a,b])=>s+b-a,0).toFixed(1)+T(' sn kısalır',' s shorter');
+  if(ready){
+    const saved=$('download').hidden;
+    if(saved)captions();else message(T('Hazır. Aşağıdan kaydet.','Ready. Save below.'));
+  }
+  tracks();draw();
+}
+$('lang').onclick=()=>{
+  en=!en;language();
+  if(location.protocol.startsWith('http')){
+    const url=new URL(location.href);url.searchParams.set('lang',en?'en':'tr');history.replaceState(null,'',url);
+  }
+};
+$('watch').onclick=async()=>{
+  try{intro.controls=true;tracks();await intro.play();$('watch').hidden=true}
+  catch{message(T('Video oynatılamadı.','Could not play demo.'))}
+};
+intro.onended=()=>{intro.controls=false;$('watch').hidden=false};
+intro.onloadedmetadata=tracks;
+$('share').onclick=async()=>{
+  const url='https://xpm911.github.io/Son-Saniye-Studio-Lite/'+(en?'?lang=en':'');
+  try{await navigator.clipboard.writeText(url);$('share').textContent=T('Kopyalandı ✓','Copied ✓')}
+  catch{prompt(T('Site bağlantısı','Site link'),url)}
+};
+$('try').onclick=async()=>{
+  if(ready&&!confirm(T('Örnek klip mevcut klibin ve altyazının yerine geçsin mi?','Replace your clip and captions with the demo?')))return;
+  locked(true);$('cancel').hidden=true;
+  try{
+    const response=await fetch('intro.mp4');
+    if(!response.ok)throw Error();
+    const dt=new DataTransfer();
+    dt.items.add(new File([await response.blob()],'Son-Saniye.mp4',{type:'video/mp4'}));
+    $('file').files=dt.files;$('copy').value='';$('speechLang').value='turkish';
+    $('file').dispatchEvent(new Event('change'));
+    document.querySelector('details').open=true;
+  }catch{message(T('Örnek klip için canlı siteyi aç.','Open the online editor to use the sample.'));locked(false)}
+};
+language();

@@ -47,3 +47,10 @@ test('meter reports peak and RMS',()=>{
   assert.ok(Math.abs(m.db+6.02)<.01);
   assert.equal(meter([0,0]).db,-100);
 });
+test('English SRT errors preserve cue numbers',()=>{
+  assert.equal(require('./core.js').errorText('SRT zamanını ve metnini kontrol et · #2',true),'Check the timestamp and caption at #2');
+});
+test('keep English apostrophes and Turkish characters',()=>{
+  const cues=parse("It’s a new day.\nİzmir ışıl ışıl!",6);
+  assert.deepEqual(parse(srt(cues),6).map(c=>c.text),["It’s a new day.","İzmir ışıl ışıl!"]);
+});

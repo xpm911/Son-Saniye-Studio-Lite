@@ -88,6 +88,11 @@ const Lite = (() => {
   function speechOnly(text){
     return text.replace(/\[[^\]]*\]/g,'').replace(/\((?:müzik|alkış|sessizlik|music|applause)[^)]*\)/giu,'').trim();
   }
-  return {parse,srt,rect,meter,stamp,silences,retime,wordIndex,speechOnly};
+  function errorText(message,en){
+    if(!en)return message;
+    if(message.includes('SRT'))return 'Check the timestamp and caption at #'+message.split('#').pop();
+    return message.includes('fazla')?'Too much text for this clip.':'Choose a video first.';
+  }
+  return {errorText,parse,srt,rect,meter,stamp,silences,retime,wordIndex,speechOnly};
 })();
 if (typeof module !== 'undefined') module.exports=Lite;
