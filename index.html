@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; media-src blob:; img-src blob: data:; connect-src 'none'">
+<title>Son Saniye Studio Lite</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><i>◷</i> Son Saniye <span>Studio Lite</span></strong><small>● &nbsp; Yerel çalışma</small></header>
+<main>
+<section class="viewer">
+<canvas width="720" height="1280" aria-label="Dikey video önizlemesi"></canvas>
+<video playsinline hidden></video>
+<div class="controls"><button id="play" disabled aria-label="Oynat veya duraklat">▶</button><input id="seek" type="range" min="0" max="1" step=".01" value="0" aria-label="Zaman" disabled><output id="clock">0:00</output></div>
+</section>
+<section class="tools">
+<p class="eyebrow">DİKEY VİDEO &nbsp; / &nbsp; 9:16</p>
+<h1>Klibini hazırla.</h1>
+<p>Videon tarayıcıda işlenir. Dosyaların cihazında kalır.</p>
+<fieldset id="settings">
+<label class="pick" for="file"><b>＋ &nbsp; Video seç</b><span id="filename">MP4 veya WebM</span><input type="file" accept="video/*" id="file"></label>
+<div class="row"><label>Kadraj<select id="fit"><option value="pad">Tümünü göster</option><option value="cover">Ortadan kırp</option></select></label>
+<label>Çözünürlük<select id="size"><option value="720">720 × 1280</option><option value="1080">1080 × 1920</option></select></label></div>
+<div class="line"><label for="copy">Türkçe altyazı</label><label class="plain">SRT aç<input type="file" id="sfile" accept=".srt,.txt"></label></div>
+<textarea id="copy" placeholder="Metni buraya yapıştır veya zamanlı bir SRT aç."></textarea>
+<div class="line"><small id="hint">Düz metin yaklaşık zamanlanır.</small><button id="save" class="plain" disabled>SRT indir ↓</button></div>
+<div class="line"><label for="gain">Ses düzeyi</label><output id="level">0 dB</output></div>
+<input type="range" id="gain" min="-12" max="12" value="0">
+<div class="line"><small id="meter">Ses ölçümü oynatınca başlar.</small><label><input id="comp" type="checkbox" checked> Dengele</label></div>
+</fieldset>
+<button id="render" disabled>Videoyu dışa aktar ↓</button>
+<button id="cancel" hidden>İptal et</button>
+<p role="status" id="status">Önce bir video seç. Dışa aktarım gerçek zamanlıdır.</p>
+<a id="download" hidden>Videoyu kaydet ↓</a>
+</section>
+</main>
+<footer>SON SANİYE &nbsp; / &nbsp; LITE 0.1.0 &nbsp; · &nbsp; MIT</footer>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</html>

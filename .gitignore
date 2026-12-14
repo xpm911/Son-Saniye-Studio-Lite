@@ -1,0 +1,12 @@
+*
+!/.gitignore
+!/index.html
+!/style.css
+!/app.js
+!/core.js
+!/test.js
+!/LICENSE
+!/README.md
+!/CONTRIBUTING.md
+!/smoke.js
+!/smoke.html

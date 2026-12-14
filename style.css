@@ -1,0 +1,15 @@
+*{box-sizing:border-box}body{background:#101016;color:#f7f6f2;font:15px/1.5 system-ui,sans-serif;margin:0;--lime:#d3ff67;--line:#36363f}
+header,main,footer{width:min(1060px,93%);margin:auto}header,.controls,.line,.row,.pick{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid var(--line);padding:18px 0}strong{font-size:20px;letter-spacing:-.7px}i{font:28px system-ui;vertical-align:middle;margin-right:6px}
+span,small,p,footer{color:#adaebd}header small,i,.plain,.eyebrow,a{color:var(--lime)}main{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:30px 0}
+.viewer{background:radial-gradient(#343044,#1c1c24);border-radius:24px;display:grid;place-items:center;padding:22px;gap:14px}
+canvas{width:min(100%,350px,40vh);aspect-ratio:9/16;border-radius:16px;box-shadow:0 15px 40px #0005}
+.controls{width:min(100%,390px)}.controls input{min-width:0;flex:1}button,select,textarea,.pick{border:1px solid var(--line);color:inherit;background:#202029;border-radius:12px;font:inherit;padding:11px 14px}
+button,.pick,.plain,select,input{cursor:pointer}button:disabled{opacity:.48;cursor:default}button:hover:enabled,.pick:hover{border-color:var(--lime)}
+h1{letter-spacing:-2px;font-size:clamp(32px,4vw,46px);line-height:1.05;margin:8px 0}p{margin:10px 0 18px}.eyebrow,footer{font:bold 11px monospace;letter-spacing:1.7px}
+fieldset{border:0;padding:0;margin:0;min-width:0}.tools,.row label{min-width:0}.row label{flex:1}label{font-weight:600;font-size:14px}.row,.line{margin:13px 0}
+.pick{background:#d3ff6710;border:1px dashed #96b357;color:var(--lime);padding:15px}.pick span{white-space:nowrap;max-width:58%;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:1px solid var(--lime)}select,textarea,input[type=range],#render,#cancel{width:100%}
+select{display:block;margin-top:6px}textarea{height:90px;resize:vertical;cursor:text}input{accent-color:var(--lime)}.plain{border:none;padding:0;background:transparent;font:600 13px system-ui}
+#render,a{font-weight:750;background:var(--lime);color:#181b11;padding:15px;border-radius:14px}a:not([hidden]){display:block;text-align:center}#status{font-size:13px}footer{padding:14px 0 25px}#clock{font-variant-numeric:tabular-nums}
+@media(max-width:740px){main{grid-template-columns:100%;gap:24px}.viewer{padding:12px}canvas{width:min(54vw,29vh)}header strong{font-size:16px}header small{font-size:11px}}
