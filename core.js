@@ -60,6 +60,34 @@ const Lite = (() => {
     for (const x of samples) {sum+=x*x;peak=Math.max(peak,Math.abs(x));}
     return {peak,db:10*Math.log10(Math.max(1e-10,sum/samples.length))};
   }
-  return {parse,srt,rect,meter,stamp};
+  function silences(pcm,rate){
+    const windows=[], size=Math.max(1,Math.round(rate*.02));
+    let start=-1;
+    for(let i=0;i<=pcm.length;i+=size){
+      const quiet=i<pcm.length && meter(pcm.subarray(i,i+size)).db < -43;
+      if(quiet && start<0)start=i;
+      if(start>=0 && (!quiet||i+size>=pcm.length)){
+        const end=quiet?pcm.length:i;
+        if((end-start)/rate>=.7)windows.push([start/rate+.16,end/rate-.16]);
+        start=-1;
+      }
+    }
+    if(windows.length===1&&windows[0][1]-windows[0][0]>=pcm.length/rate-.321)return [];
+    return windows;
+  }
+  function retime(cues,cuts){
+    const adjust=t=>t-cuts.reduce((s,[a,b])=>s+Math.max(0,Math.min(b,t)-a),0);
+    return cues.map(c=>({...c,start:adjust(c.start),end:adjust(c.end)})).filter(c=>c.end-c.start>.001);
+  }
+  function wordIndex(cue,time){
+    const words=cue.text.split(/\s+/),count=words.reduce((n,w)=>n+w.length,0);
+    let pos=(time-cue.start)*count/(cue.end-cue.start);
+    for(let i=0;i<words.length;i++){pos-=words[i].length;if(pos<0)return i}
+    return words.length-1;
+  }
+  function speechOnly(text){
+    return text.replace(/\[[^\]]*\]/g,'').replace(/\((?:müzik|alkış|sessizlik|music|applause)[^)]*\)/giu,'').trim();
+  }
+  return {parse,srt,rect,meter,stamp,silences,retime,wordIndex,speechOnly};
 })();
 if (typeof module !== 'undefined') module.exports=Lite;

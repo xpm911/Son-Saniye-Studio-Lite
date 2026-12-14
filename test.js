@@ -1,4 +1,23 @@
 const test=require('node:test');
+test('ignore non-speech labels in generated text',()=>{
+  const {speechOnly}=require('./core.js');
+  assert.equal(speechOnly('[MÜZİK ÇALIYOR]'),'');
+  assert.equal(speechOnly('[gürültü] Merhaba!'),'Merhaba!');
+});
+const {silences,retime,wordIndex}=require('./core.js');
+test('skip only long internal silence with speech padding',()=>{
+  const data=new Float32Array(3000).fill(.4);data.fill(0,1000,2000);
+  assert.deepEqual(silences(data,1000),[[1.16,1.84]]);
+  assert.deepEqual(silences(new Float32Array(3000),1000),[]);
+  data.fill(.4,1500);assert.deepEqual(silences(data,1000),[]);
+});
+test('trimmed SRT maps both endpoints',()=>{
+  assert.deepEqual(retime([{start:1,end:4,text:'a'},{start:5,end:6,text:'b'}],[[2,3],[5,6]]),[{start:1,end:3,text:'a'}]);
+});
+test('highlight Turkish words by relative length',()=>{
+  const c={text:'Üç kişi',start:2,end:8};
+  assert.equal(wordIndex(c,3),0);assert.equal(wordIndex(c,5),1);
+});
 const assert=require('node:assert/strict');
 const {rect,parse,srt,meter,stamp}=require('./core.js');
 test('Turkish SRT round trip',()=>{
